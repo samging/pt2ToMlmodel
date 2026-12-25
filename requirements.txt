@@ -1,5 +1,5 @@
-#importing models and mobile net
-torch
+# ExportedProgram (.pt2) -> CoreML (.mlpackage) converter.
+# torch is the version AOTI4onnx saves the .pt2 with: another may not load it.
+torch==2.11.0
 torchvision
 coremltools
-tensorflow==1.14.0
