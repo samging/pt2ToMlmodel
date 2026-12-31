@@ -29,9 +29,15 @@ def convert_with_flags(
     mlmodel.save(output_path)
 
 
-def convert_exported(input_path: str, output_path: str) -> None:
+# Where the weights and nearly all of the time are; what goes into them is of a common size
+HEAVY = {"linear", "matmul", "gather", "conv", "conv_transpose", "softmax", "scaled_dot_product_attention"}
+
+
+def convert_exported(input_path: str, output_path: str, wide: bool = False) -> None:
+    """[wide]: float32 for all but the HEAVY operators, for a model with values that float16 can't hold (past 65504)"""
     exported_program = torch.export.load(input_path).run_decompositions({})
-    mlmodel = ct.convert(exported_program)
+    precision = ct.transform.FP16ComputePrecision(op_selector=lambda op: op.op_type in HEAVY) if wide else None
+    mlmodel = ct.convert(exported_program, compute_precision=precision)
     print("[OK]\tmodel_from_pt2 coreML exported")
     mlmodel.save(output_path)
 
